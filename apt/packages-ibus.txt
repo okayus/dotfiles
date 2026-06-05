@@ -1,0 +1,3 @@
+ibus
+ibus-mozc
+mozc-utils-gui

@@ -1,0 +1,16 @@
+# Mozc user data must never be committed (contains encryption key & history)
+mozc/data/
+*.db
+.encrypt_key.db
+
+# editor / OS
+*.swp
+*~
+.DS_Store
+
+# Private / machine-specific — このファイルたちは public repo には入れない安全網。
+# 個人/業務固有の設定は別の private repo (okayus-setup) 側で管理する。
+repos/crena.txt
+claude/settings.local.json
+claude/skills/**/.last-*
+claude/skills/**/*.json
