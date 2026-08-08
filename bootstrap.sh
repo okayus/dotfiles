@@ -73,43 +73,41 @@ if [ ! -d "$HOME/.deno" ]; then
   curl -fsSL https://deno.land/install.sh | sh
 fi
 
-# ---------- 5b. PATH 設定を ~/.zshrc に追記 (冪等) ----------
-# pnpm v11+ は $PNPM_HOME/bin に置かれるが、公式インストーラが
-# 非対話モードで zsh の rc を更新しないことがあるので自前で書く。
-# bun も同様、mise は activate も必要なのでまとめて。
-ZSHRC="$HOME/.zshrc"
-MARKER="# >>> dotfiles bootstrap PATH >>>"
-if [ -f "$ZSHRC" ] && ! grep -qF "$MARKER" "$ZSHRC"; then
-  log "append PATH config to ~/.zshrc"
-  cat >> "$ZSHRC" <<'EOF'
+# ---------- 5b. 共用設定を配置 (symlink・冪等) ----------
+# PATH / mise / zoxide / fzf の設定は shared/zshrc が持つ。以前はこのスクリプトが
+# ~/.zshrc へ追記していたが、それだと macOS 側と内容が二重管理になり静かにずれる。
+# shared/ を唯一の正とし、両 OS がそこへ symlink を張る。
+#
+# マシン固有の設定は追跡しない ~/.zshrc.local / ~/.wezterm.local.lua /
+# ~/.config/tmux/local.conf に置く（shared/ 側がそれぞれ読み込む）。
+SHARED="$DOTFILES_DIR/shared"
+STAMP="$(date +%Y%m%d%H%M%S)"
 
-# >>> dotfiles bootstrap PATH >>>
-# pnpm (v11+: binaries live in $PNPM_HOME/bin)
-export PNPM_HOME="$HOME/.local/share/pnpm"
-case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) export PATH="$PNPM_HOME/bin:$PATH" ;; esac
+link_shared() {  # <target> <linkpath>
+  local target="$1" linkpath="$2"
+  if [ -L "$linkpath" ] && [ "$(readlink "$linkpath")" = "$target" ]; then
+    return 0
+  fi
+  if [ -e "$linkpath" ] || [ -L "$linkpath" ]; then
+    warn "既存を退避: $linkpath -> $linkpath.bak.$STAMP"
+    mv "$linkpath" "$linkpath.bak.$STAMP"
+  fi
+  mkdir -p "$(dirname "$linkpath")"
+  ln -sfn "$target" "$linkpath"
+  log "link: ${linkpath#$HOME/} -> shared/$(basename "$target")"
+}
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-case ":$PATH:" in *":$BUN_INSTALL/bin:"*) ;; *) export PATH="$BUN_INSTALL/bin:$PATH" ;; esac
+link_shared "$SHARED/zshrc"       "$HOME/.zshrc"
+link_shared "$SHARED/wezterm.lua" "$HOME/.wezterm.lua"
+link_shared "$SHARED/tmux.conf"   "$HOME/.config/tmux/tmux.conf"
 
-# mise (runtime activation)
-if [ -x "$HOME/.local/bin/mise" ]; then
-  eval "$($HOME/.local/bin/mise activate zsh)"
+if [ ! -f "$HOME/.zshrc.local" ]; then
+  cp "$DOTFILES_DIR/mac-setup/local-examples/zshrc.local.example" "$HOME/.zshrc.local"
+  log "create: ~/.zshrc.local (雛形)"
 fi
-
-# zoxide (z コマンド: cd 履歴から jump)
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init zsh)"
-fi
-
-# fzf (Ctrl+R 履歴検索 / Ctrl+T ファイル選択 / Alt+C ディレクトリ移動)
-if command -v fzf >/dev/null 2>&1; then
-  eval "$(fzf --zsh)"
-fi
-# <<< dotfiles bootstrap PATH <<<
-EOF
-else
-  log "~/.zshrc に PATH 設定は反映済み (skip)"
+if [ ! -f "$HOME/.wezterm.local.lua" ]; then
+  cp "$DOTFILES_DIR/mac-setup/local-examples/wezterm.local.lua.example" "$HOME/.wezterm.local.lua"
+  log "create: ~/.wezterm.local.lua (雛形。起動時ワークスペースはここへ)"
 fi
 
 # ---------- 6. Neovim (stable, v0.11+) ----------
@@ -186,14 +184,29 @@ fi
 cat <<'EOF'
 
 ==========================================================
-bootstrap 完了。残り手作業（旧マシンから rsync 推奨）:
+bootstrap 完了。
 
-  rsync -av ~/.zshrc ~/.gitconfig NEW:~/
+zsh / wezterm / tmux の設定は shared/ への symlink になっている。
+旧マシンから ~/.zshrc を rsync してはいけない（symlink を実体で
+潰してしまい、また二重管理に戻る）。
+
+このマシンだけの設定は次に書く（追跡しない）:
+  ~/.zshrc.local
+  ~/.wezterm.local.lua          # 起動時ワークスペースはここ
+  ~/.config/tmux/local.conf
+
+残り手作業（旧マシンから rsync 推奨）:
+
+  rsync -av ~/.gitconfig NEW:~/
   rsync -av ~/.config/mise/ NEW:~/.config/mise/
-  rsync -av ~/.claude/ NEW:~/.claude/
+  rsync -av ~/.zshrc.local ~/.wezterm.local.lua NEW:~/   # あれば
   rsync -av ~/crena/.env ~/crena/.mcp.json ~/crena/CLAUDE.md \
             ~/crena/.claude/ NEW:~/crena/
   rsync -av ~/.ssh/ NEW:~/.ssh/   # 必要なら
+
+Claude Code の設定 (~/.claude) は private repo で管理する:
+  git clone git@github.com:okayus/okayus-claude.git
+  ./okayus-claude/bootstrap.sh
 
 完了後:
   - 新シェル起動 (`exec zsh` か再ログイン)
