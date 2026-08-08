@@ -1,0 +1,11 @@
+# Brewfile.personal — 個人の Mac にだけ入れるもの。
+# 適用: brew bundle --file=Brewfile.personal （setup.sh personal が Brewfile.base の後に呼ぶ）
+#
+# 職場 Mac には入れない。base で足りる。
+
+# daily-tools (Rust 製 CLI) をビルドするために必要。
+brew "rustup"
+
+# 必要になったら足す:
+# brew "ghcup"        # Haskell (hls). tap が要る場合あり
+# cask "obsidian"     # obsidian-memo を GUI で開くなら

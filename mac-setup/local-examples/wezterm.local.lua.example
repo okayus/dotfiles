@@ -1,0 +1,26 @@
+-- ~/.wezterm.local.lua — このマシンだけの wezterm 設定。dotfiles では追跡しない。
+-- shared/wezterm.lua の最後で読み込まれる。
+--
+-- 起動時に開くワークスペースはマシンごとにディレクトリ構成が違うため、
+-- 共用ファイルではなくここに書く。
+-- （dotfiles は public repo なので、実際のプロジェクト名はここにだけ置くこと）
+
+return function(config, wezterm)
+	local home = wezterm.home_dir
+
+	-- 例: フォントサイズをこのマシンだけ変える
+	-- config.font_size = 14.0
+
+	-- 例: 起動時にワークスペースを用意する
+	-- 不要ならこのブロックごと消してよい（既定の 1 ウィンドウで起動する）。
+	wezterm.on("gui-startup", function()
+		local _, _, main = wezterm.mux.spawn_window({ workspace = "main", cwd = home })
+		main:gui_window():maximize()
+
+		-- ここに自分のディレクトリを足す:
+		-- main:spawn_tab({ cwd = home .. "/notes" })
+		-- wezterm.mux.spawn_window({ workspace = "projects", cwd = home .. "/projects" })
+
+		wezterm.mux.set_active_workspace("main")
+	end)
+end

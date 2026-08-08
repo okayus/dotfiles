@@ -1,0 +1,39 @@
+# Brewfile.base — どのマシンにも入れる最小セット（職場 Mac もこれだけ）。
+# 適用: brew bundle --file=Brewfile.base （setup.sh が呼ぶ）
+#
+# ここには個人アカウントや private repo を前提とするものを入れないこと。
+
+# ---- shell ----
+brew "zsh"      # macOS 標準でも zsh だが、新しめの版に揃えておく
+brew "git"
+brew "curl"
+brew "wget"
+brew "jq"
+
+# ---- CLI (Ubuntu 側 apt/dev-packages.txt に対応) ----
+# macOS では bat/fd は batcat/fdfind ではなく本来の名前で入る。
+brew "fzf"      # Ctrl+R 履歴 / Ctrl+T ファイル / Alt+C ディレクトリ
+brew "zoxide"   # z コマンド (frecency で cd ジャンプ)
+brew "eza"      # ls 代替
+brew "bat"      # cat 代替
+brew "fd"       # find 代替
+brew "ripgrep"  # rg
+
+# ---- エディタ / 多重化 ----
+brew "neovim"   # nvim-config (LazyVim) が v0.10+ を要求する
+brew "tmux"
+
+# ---- ランタイム管理 ----
+# nvim の TypeScript LSP (ts_ls) が node を要求するので base に入れる。
+brew "mise"
+
+# ---- GitHub CLI ----
+# ツールとして入れるだけ。どのアカウントでログインするかは別問題。
+brew "gh"
+
+# ---- ターミナル ----
+cask "wezterm"
+
+# 注意: rust / haskell のツールチェイン (rust_analyzer / hls) は base に入れない。
+# 必要なマシンでだけ rustup / ghcup を入れること。入っていなければ nvim は
+# 該当 LSP を読み込まないだけで、他は普通に動く。

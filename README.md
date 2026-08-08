@@ -25,20 +25,36 @@ git clone <this-repo> ~/dotfiles
 
 ```sh
 git clone <this-repo> ~/dotfiles
-~/dotfiles/mac-setup/setup.sh
+~/dotfiles/mac-setup/setup.sh            # base（既定。職場の Mac はこれ）
+~/dotfiles/mac-setup/setup.sh personal   # base + 個人の private repo
 exec zsh
 ```
 
-Homebrew + CLI ツール + Oh My Zsh + `~/.zshrc` を入れる。詳細は
+`base` は public repo だけで完結し、個人 GitHub アカウントへのログインを
+必要としない。`~/.gitconfig` にも触らないので、職場のマシンに個人のコミット用
+メールアドレスが持ち込まれることがない。詳細は
 [`mac-setup/README.md`](mac-setup/README.md)。
 
 ## Layout
 
-### 共通 / macOS
+### 共通（Ubuntu / macOS 両方が使う）
 
-- `mac-setup/` — macOS 用の最小セットアップ。`Brewfile`（zsh/git/fzf/zoxide/
-  eza/bat/fd/ripgrep）、Oh My Zsh + fzf/zoxide を載せた `.zshrc`、`setup.sh`。
-  Ubuntu 側の `bootstrap.sh` と同じシェルスタックを Homebrew で再現する。
+- `shared/` — OS 非依存の設定本体。**これが唯一の正**で、各 OS のインストーラが
+  ここへ symlink を張る。
+  - `zshrc` → `~/.zshrc`
+  - `wezterm.lua` → `~/.wezterm.lua`
+  - `tmux.conf` → `~/.config/tmux/tmux.conf`
+
+  マシン固有の値は書かない。個別の設定は `~/.zshrc.local` /
+  `~/.wezterm.local.lua` / `~/.config/tmux/local.conf` に置く（追跡しない）。
+  起動時ワークスペースなど**実在のプロジェクト名は、public なこの repo には
+  置かず**ローカルファイルにだけ書く。
+
+### macOS
+
+- `mac-setup/` — `setup.sh [base|personal]`、`Brewfile.base` / `Brewfile.personal`、
+  ローカル設定の雛形 `local-examples/`。`shared/` を symlink で配置し、
+  nvim-config（public）を clone する。
 
 ### Ubuntu (system / desktop)
 

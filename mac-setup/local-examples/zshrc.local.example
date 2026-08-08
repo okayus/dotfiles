@@ -1,0 +1,11 @@
+# ~/.zshrc.local — このマシンだけの設定。dotfiles では追跡しない。
+# shared/zshrc の最後で読み込まれる。
+
+# 例: 業務用の作業ディレクトリへのショートカット
+# alias work='cd ~/work'
+
+# 例: このマシンにだけ入れたツールの PATH
+# export PATH="$HOME/some-tool/bin:$PATH"
+
+# 例: 職場のプロキシや API エンドポイント
+# export HTTPS_PROXY="http://proxy.example.internal:8080"

@@ -1,0 +1,4 @@
+[tools]
+fd = "latest"
+node = "lts"
+uv = "latest"
